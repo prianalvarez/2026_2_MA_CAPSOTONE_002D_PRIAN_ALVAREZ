@@ -14,6 +14,9 @@ python manage.py migrate
 echo "=== Cargando lugares de Planify ==="
 python cargar_96_lugares.py
 
+echo "=== Creando cuentas demo ==="
+python cargar_demo.py
+
 echo "=== Creando o actualizando Fundador ==="
 python manage.py shell <<'PY'
 import os
