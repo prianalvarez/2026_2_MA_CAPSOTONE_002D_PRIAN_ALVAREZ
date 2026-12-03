@@ -2,6 +2,7 @@ from django.contrib.auth.models import User
 from rest_framework import serializers
 
 from .models import Perfil
+from lugares.models import Lugar
 
 
 # =====================================================
@@ -106,6 +107,23 @@ class RegistroSerializer(
         required=False,
         allow_blank=True,
         max_length=12
+    )
+
+    direccion_negocio = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=200
+    )
+
+    descripcion_negocio = serializers.CharField(
+        required=False,
+        allow_blank=True
+    )
+
+    categoria_negocio = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=100
     )
 
 
@@ -218,6 +236,15 @@ class RegistroSerializer(
                 raise serializers.ValidationError({
                     'rut_negocio':
                         'Debes indicar el RUT de la organización.'
+                })
+
+            if not data.get(
+                'direccion_negocio'
+            ):
+
+                raise serializers.ValidationError({
+                    'direccion_negocio':
+                        'Debes indicar la dirección de la organización.'
                 })
 
 
