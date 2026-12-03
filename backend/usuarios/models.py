@@ -105,6 +105,33 @@ class Perfil(models.Model):
     )
 
 
+    direccion_negocio = models.CharField(
+        max_length=200,
+        blank=True
+    )
+
+
+    descripcion_negocio = models.TextField(
+        blank=True
+    )
+
+
+    categoria_negocio = models.CharField(
+        max_length=100,
+        blank=True,
+        default='Organización local'
+    )
+
+
+    lugar_negocio = models.OneToOneField(
+        'lugares.Lugar',
+        on_delete=models.SET_NULL,
+        related_name='perfil_organizacion',
+        blank=True,
+        null=True
+    )
+
+
     rut_negocio = models.CharField(
         max_length=12,
         blank=True,
