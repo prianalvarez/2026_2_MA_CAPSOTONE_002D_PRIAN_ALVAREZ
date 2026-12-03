@@ -1069,6 +1069,9 @@
             registroComunaPersona.value,
             registroInteresesPersona.value,
             '',
+            '',
+            '',
+            '',
             ''
           )"
         >
@@ -1183,13 +1186,50 @@
 
 
         <label>
-          Comuna
+          Dirección de la organización
 
           <input
-            #registroComunaOrganizacion
+            #registroDireccionOrganizacion
             type="text"
-            placeholder="Ej: Santiago"
+            placeholder="Ej: Av. Providencia 1234"
           />
+        </label>
+
+
+        <div class="form-row">
+
+          <label>
+            Comuna
+
+            <input
+              #registroComunaOrganizacion
+              type="text"
+              placeholder="Ej: Santiago"
+            />
+          </label>
+
+
+          <label>
+            Categoría
+
+            <input
+              #registroCategoriaOrganizacion
+              type="text"
+              placeholder="Ej: Cafetería, museo, centro cultural"
+            />
+          </label>
+
+        </div>
+
+
+        <label>
+          Descripción pública
+
+          <textarea
+            #registroDescripcionOrganizacion
+            rows="3"
+            placeholder="Describe brevemente tu organización para los usuarios de Planify."
+          ></textarea>
         </label>
 
 
@@ -1229,7 +1269,10 @@
             registroComunaOrganizacion.value,
             '',
             registroNegocio.value,
-            registroRut.value
+            registroRut.value,
+            registroDireccionOrganizacion.value,
+            registroDescripcionOrganizacion.value,
+            registroCategoriaOrganizacion.value
           )"
         >
           @if (cargandoAuth()) {
@@ -1573,6 +1616,158 @@
             </div>
 
           }
+
+        </div>
+
+
+        <div class="business-card">
+
+          <div class="business-header">
+
+            <div>
+              <h2>
+                📍 Localización
+              </h2>
+
+              <p>
+                Esta información crea o actualiza la ficha pública
+                de tu organización en Planify.
+              </p>
+            </div>
+
+          </div>
+
+
+          <div class="business-form">
+
+            <label>
+              Nombre público
+
+              <input
+                #ubicacionNombre
+                type="text"
+                [value]="organizacion.nombre_negocio || ''"
+              />
+            </label>
+
+
+            <label>
+              Dirección
+
+              <input
+                #ubicacionDireccion
+                type="text"
+                [value]="organizacion.direccion_negocio || ''"
+                placeholder="Ej: Av. Providencia 1234"
+              />
+            </label>
+
+
+            <div class="form-row">
+
+              <label>
+                Comuna
+
+                <input
+                  #ubicacionComuna
+                  type="text"
+                  [value]="organizacion.comuna || ''"
+                />
+              </label>
+
+
+              <label>
+                Categoría
+
+                <input
+                  #ubicacionCategoria
+                  type="text"
+                  [value]="organizacion.categoria_negocio || 'Organización local'"
+                />
+              </label>
+
+            </div>
+
+
+            <label>
+              Descripción pública
+
+              <textarea
+                #ubicacionDescripcion
+                rows="4"
+              >{{ organizacion.descripcion_negocio || '' }}</textarea>
+            </label>
+
+
+            <button
+              class="publish-button"
+              type="button"
+              (click)="guardarUbicacionOrganizacion(
+                ubicacionNombre.value,
+                ubicacionDireccion.value,
+                ubicacionComuna.value,
+                ubicacionCategoria.value,
+                ubicacionDescripcion.value
+              )"
+            >
+              Guardar localización
+            </button>
+
+
+            @if (mensajeUbicacion()) {
+
+              <div class="business-message">
+                {{ mensajeUbicacion() }}
+              </div>
+
+            }
+
+
+            @if (negocioPuedePublicar()) {
+
+              <div class="organization-verification-info">
+
+                <span>🌐</span>
+
+                <div>
+
+                  <strong>
+                    Visible para los usuarios
+                  </strong>
+
+                  <p>
+                    Como la organización está verificada,
+                    esta localización aparece en la exploración pública.
+                  </p>
+
+                </div>
+
+              </div>
+
+            } @else {
+
+              <div class="organization-verification-info">
+
+                <span>⏳</span>
+
+                <div>
+
+                  <strong>
+                    Localización aún privada
+                  </strong>
+
+                  <p>
+                    La ficha se hará visible automáticamente
+                    cuando el Fundador verifique la organización.
+                  </p>
+
+                </div>
+
+              </div>
+
+            }
+
+          </div>
 
         </div>
 
