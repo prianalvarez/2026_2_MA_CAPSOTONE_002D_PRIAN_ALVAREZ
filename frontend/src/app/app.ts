@@ -57,6 +57,11 @@ interface UsuarioSesion {
   estado_negocio: string | null;
   nombre_negocio: string | null;
   rut_negocio: string | null;
+  direccion_negocio: string | null;
+  descripcion_negocio: string | null;
+  categoria_negocio: string | null;
+  lugar_negocio_id: number | null;
+  comuna: string | null;
 }
 
 
@@ -125,6 +130,8 @@ export class App implements OnInit {
   vista = signal<Vista>('inicio');
 
   mensajeNegocio = signal('');
+
+  mensajeUbicacion = signal('');
 
   eventoEditando =
     signal<Evento | null>(null);
@@ -1202,7 +1209,10 @@ export class App implements OnInit {
     comuna: string,
     intereses: string,
     nombreNegocio: string,
-    rutNegocio: string
+    rutNegocio: string,
+    direccionNegocio: string,
+    descripcionNegocio: string,
+    categoriaNegocio: string
   ): void {
 
     nombre = nombre.trim();
@@ -1269,6 +1279,20 @@ export class App implements OnInit {
     }
 
 
+    if (
+      tipoUsuario === 'NEGOCIO'
+      &&
+      !direccionNegocio.trim()
+    ) {
+
+      this.mensajeAuth.set(
+        'Ingresa la dirección de la organización.'
+      );
+
+      return;
+    }
+
+
     const datos = {
 
       nombre,
@@ -1291,7 +1315,18 @@ export class App implements OnInit {
         nombreNegocio.trim(),
 
       rut_negocio:
-        rutNegocio.trim()
+        rutNegocio.trim(),
+
+      direccion_negocio:
+        direccionNegocio.trim(),
+
+      descripcion_negocio:
+        descripcionNegocio.trim(),
+
+      categoria_negocio:
+        categoriaNegocio.trim()
+        ||
+        'Organización local'
     };
 
 
@@ -1383,6 +1418,16 @@ export class App implements OnInit {
             this.mensajeAuth.set(
               err.error
                 .rut_negocio[0]
+            );
+
+          } else if (
+            err?.error
+              ?.direccion_negocio
+          ) {
+
+            this.mensajeAuth.set(
+              err.error
+                .direccion_negocio[0]
             );
 
           } else if (
@@ -1497,6 +1542,117 @@ export class App implements OnInit {
             err?.error?.error
             ||
             'Usuario o contraseña incorrectos.'
+          );
+        }
+
+      });
+  }
+
+
+  // =====================================================
+  // UBICACIÓN DE ORGANIZACIÓN
+  // =====================================================
+
+  guardarUbicacionOrganizacion(
+    nombre: string,
+    direccion: string,
+    comuna: string,
+    categoria: string,
+    descripcion: string
+  ): void {
+
+    if (!this.esNegocio()) {
+
+      this.mensajeUbicacion.set(
+        'Debes ingresar como organización.'
+      );
+
+      return;
+    }
+
+
+    nombre = nombre.trim();
+    direccion = direccion.trim();
+    comuna = comuna.trim();
+    categoria = categoria.trim();
+    descripcion = descripcion.trim();
+
+
+    if (
+      !nombre
+      ||
+      !direccion
+      ||
+      !comuna
+    ) {
+
+      this.mensajeUbicacion.set(
+        'Completa nombre, dirección y comuna.'
+      );
+
+      return;
+    }
+
+
+    this.mensajeUbicacion.set(
+      'Guardando ubicación...'
+    );
+
+
+    this.http
+      .put<{
+        mensaje: string;
+        usuario: UsuarioSesion;
+      }>(
+        `${this.API_URL}/auth/organizacion/ubicacion/`,
+        {
+          nombre_negocio:
+            nombre,
+
+          direccion_negocio:
+            direccion,
+
+          comuna,
+
+          categoria_negocio:
+            categoria
+            ||
+            'Organización local',
+
+          descripcion_negocio:
+            descripcion
+        },
+        {
+          headers:
+            this.headersAutenticados()
+        }
+      )
+      .subscribe({
+
+        next: (respuesta) => {
+
+          this.usuarioActual.set(
+            respuesta.usuario
+          );
+
+          this.mensajeUbicacion.set(
+            '✅ Ubicación actualizada correctamente.'
+          );
+
+          this.obtenerLugares();
+        },
+
+        error: (err) => {
+
+          console.error(
+            'Error al actualizar ubicación:',
+            err
+          );
+
+          this.mensajeUbicacion.set(
+            err?.error?.error
+            ||
+            '❌ No se pudo actualizar la ubicación.'
           );
         }
 
