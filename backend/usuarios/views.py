@@ -1,4 +1,5 @@
 from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -12,6 +13,8 @@ from rest_framework.permissions import (
 from rest_framework.authtoken.models import Token
 
 from .serializers import RegistroSerializer
+from .models import Perfil
+from lugares.models import Lugar
 
 
 # =====================================================
@@ -20,7 +23,7 @@ from .serializers import RegistroSerializer
 
 def datos_usuario(user):
 
-    if user.is_superuser or user.is_staff:
+    if user.is_superuser:
 
         return {
             'id': user.id,
@@ -30,6 +33,11 @@ def datos_usuario(user):
             'estado_negocio': None,
             'nombre_negocio': None,
             'rut_negocio': None,
+            'direccion_negocio': None,
+            'descripcion_negocio': None,
+            'categoria_negocio': None,
+            'lugar_negocio_id': None,
+            'comuna': None,
         }
 
 
@@ -62,6 +70,31 @@ def datos_usuario(user):
 
         'rut_negocio':
             perfil.rut_negocio
+            if perfil
+            else None,
+
+        'direccion_negocio':
+            perfil.direccion_negocio
+            if perfil
+            else None,
+
+        'descripcion_negocio':
+            perfil.descripcion_negocio
+            if perfil
+            else None,
+
+        'categoria_negocio':
+            perfil.categoria_negocio
+            if perfil
+            else None,
+
+        'lugar_negocio_id':
+            perfil.lugar_negocio_id
+            if perfil
+            else None,
+
+        'comuna':
+            perfil.comuna
             if perfil
             else None,
     }
@@ -138,14 +171,13 @@ class LoginView(APIView):
         request
     ):
 
-        email = (
+        identificador = (
             request.data
             .get(
                 'email',
                 ''
             )
             .strip()
-            .lower()
         )
 
 
@@ -157,10 +189,43 @@ class LoginView(APIView):
         )
 
 
-        user = authenticate(
-            username=email,
-            password=password
-        )
+        usuario_encontrado = None
+
+
+        if '@' in identificador:
+
+            usuario_encontrado = (
+                User.objects
+                .filter(
+                    email__iexact=
+                        identificador
+                )
+                .first()
+            )
+
+
+        if not usuario_encontrado:
+
+            usuario_encontrado = (
+                User.objects
+                .filter(
+                    username__iexact=
+                        identificador
+                )
+                .first()
+            )
+
+
+        user = None
+
+
+        if usuario_encontrado:
+
+            user = authenticate(
+                username=
+                    usuario_encontrado.username,
+                password=password
+            )
 
 
         if not user:
@@ -237,4 +302,234 @@ class LogoutView(APIView):
         return Response({
             'mensaje':
                 'Sesión cerrada correctamente.'
+        })
+
+
+
+# =====================================================
+# UBICACIÓN / PERFIL DE ORGANIZACIÓN
+# =====================================================
+
+class OrganizacionUbicacionView(APIView):
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+
+    def _perfil_negocio(
+        self,
+        request
+    ):
+
+        perfil = getattr(
+            request.user,
+            'perfil',
+            None
+        )
+
+
+        if (
+            not perfil
+            or perfil.tipo_usuario
+            != Perfil.NEGOCIO
+        ):
+
+            return None
+
+
+        return perfil
+
+
+    def get(
+        self,
+        request
+    ):
+
+        perfil = self._perfil_negocio(
+            request
+        )
+
+
+        if not perfil:
+
+            return Response(
+                {
+                    'error':
+                        'Esta cuenta no corresponde a una organización.'
+                },
+                status=
+                    status.HTTP_403_FORBIDDEN
+            )
+
+
+        return Response(
+            datos_usuario(
+                request.user
+            )
+        )
+
+
+    def put(
+        self,
+        request
+    ):
+
+        perfil = self._perfil_negocio(
+            request
+        )
+
+
+        if not perfil:
+
+            return Response(
+                {
+                    'error':
+                        'Esta cuenta no corresponde a una organización.'
+                },
+                status=
+                    status.HTTP_403_FORBIDDEN
+            )
+
+
+        nombre = (
+            request.data
+            .get(
+                'nombre_negocio',
+                perfil.nombre_negocio
+            )
+            .strip()
+        )
+
+        direccion = (
+            request.data
+            .get(
+                'direccion_negocio',
+                perfil.direccion_negocio
+            )
+            .strip()
+        )
+
+        comuna = (
+            request.data
+            .get(
+                'comuna',
+                perfil.comuna
+            )
+            .strip()
+        )
+
+        descripcion = (
+            request.data
+            .get(
+                'descripcion_negocio',
+                perfil.descripcion_negocio
+            )
+            .strip()
+        )
+
+        categoria = (
+            request.data
+            .get(
+                'categoria_negocio',
+                perfil.categoria_negocio
+            )
+            .strip()
+            or
+            'Organización local'
+        )
+
+
+        if not nombre:
+
+            return Response(
+                {
+                    'error':
+                        'Debes indicar el nombre de la organización.'
+                },
+                status=
+                    status.HTTP_400_BAD_REQUEST
+            )
+
+
+        if not direccion:
+
+            return Response(
+                {
+                    'error':
+                        'Debes indicar la dirección de la organización.'
+                },
+                status=
+                    status.HTTP_400_BAD_REQUEST
+            )
+
+
+        if not comuna:
+
+            return Response(
+                {
+                    'error':
+                        'Debes indicar la comuna de la organización.'
+                },
+                status=
+                    status.HTTP_400_BAD_REQUEST
+            )
+
+
+        perfil.nombre_negocio = nombre
+        perfil.direccion_negocio = direccion
+        perfil.comuna = comuna
+        perfil.descripcion_negocio = descripcion
+        perfil.categoria_negocio = categoria
+
+
+        lugar = perfil.lugar_negocio
+
+
+        if not lugar:
+
+            lugar = Lugar.objects.create(
+                nombre=nombre,
+                descripcion=
+                    descripcion
+                    or
+                    'Organización registrada en Planify.',
+                direccion=direccion,
+                comuna=comuna,
+                categoria=categoria,
+                activo=
+                    perfil.estado_negocio
+                    == 'VERIFICADO'
+            )
+
+            perfil.lugar_negocio = lugar
+
+        else:
+
+            lugar.nombre = nombre
+            lugar.descripcion = (
+                descripcion
+                or
+                'Organización registrada en Planify.'
+            )
+            lugar.direccion = direccion
+            lugar.comuna = comuna
+            lugar.categoria = categoria
+            lugar.activo = (
+                perfil.estado_negocio
+                == 'VERIFICADO'
+            )
+            lugar.save()
+
+
+        perfil.save()
+
+
+        return Response({
+            'mensaje':
+                'Ubicación de la organización actualizada correctamente.',
+            'usuario':
+                datos_usuario(
+                    request.user
+                )
         })
