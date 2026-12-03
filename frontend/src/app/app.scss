@@ -1211,3 +1211,76 @@ nav a {
   font-size: 0.9rem;
 }
 
+
+
+/* ================================================= */
+/* ORGANIZACIONES PÚBLICAS */
+/* ================================================= */
+
+.organizations-section {
+  margin-bottom: 55px;
+}
+
+.organizations-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.organization-card {
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  min-height: 190px;
+  border: 1px solid #e7e9ec;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.organization-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f3f5;
+  font-size: 32px;
+}
+
+.organization-card-content {
+  padding: 20px;
+}
+
+.organization-card-content h3 {
+  margin: 12px 0 8px;
+}
+
+.organization-card-content p {
+  margin: 7px 0;
+  color: #666;
+  line-height: 1.45;
+}
+
+.organization-location {
+  font-size: 0.92rem;
+}
+
+.organization-card-content button {
+  margin-top: 10px;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 15px;
+  background: #202124;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .organizations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .organization-card {
+    grid-template-columns: 62px 1fr;
+  }
+}
