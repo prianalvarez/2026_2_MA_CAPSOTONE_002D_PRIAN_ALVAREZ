@@ -533,3 +533,88 @@ class OrganizacionUbicacionView(APIView):
                     request.user
                 )
         })
+
+
+
+# =====================================================
+# ORGANIZACIONES PÚBLICAS VERIFICADAS
+# =====================================================
+
+class OrganizacionesPublicasView(APIView):
+
+    permission_classes = [
+        AllowAny
+    ]
+
+
+    def get(
+        self,
+        request
+    ):
+
+        perfiles = (
+            Perfil.objects
+            .select_related(
+                'usuario',
+                'lugar_negocio'
+            )
+            .filter(
+                tipo_usuario=
+                    Perfil.NEGOCIO,
+                estado_negocio=
+                    'VERIFICADO',
+                lugar_negocio__isnull=False,
+                lugar_negocio__activo=True
+            )
+            .order_by(
+                '-fecha_creacion'
+            )
+        )
+
+
+        organizaciones = []
+
+
+        for perfil in perfiles:
+
+            lugar = (
+                perfil.lugar_negocio
+            )
+
+            organizaciones.append({
+                'id':
+                    perfil.id,
+
+                'nombre':
+                    perfil.nombre_negocio,
+
+                'responsable':
+                    perfil.usuario.first_name,
+
+                'comuna':
+                    perfil.comuna,
+
+                'direccion':
+                    perfil.direccion_negocio,
+
+                'categoria':
+                    perfil.categoria_negocio
+                    or
+                    'Organización local',
+
+                'descripcion':
+                    perfil.descripcion_negocio
+                    or
+                    'Organización registrada en Planify.',
+
+                'lugar_id':
+                    lugar.id,
+
+                'fecha_creacion':
+                    perfil.fecha_creacion,
+            })
+
+
+        return Response(
+            organizaciones
+        )
