@@ -2,7 +2,8 @@ from rest_framework import viewsets
 
 from rest_framework.permissions import (
     AllowAny,
-    IsAuthenticated
+    IsAuthenticated,
+    BasePermission
 )
 
 from rest_framework.exceptions import PermissionDenied
@@ -13,13 +14,77 @@ from .serializers import LugarSerializer, EventoSerializer
 from usuarios.models import Perfil
 
 
-class LugarViewSet(viewsets.ModelViewSet):
+class SoloSuperusuario(BasePermission):
 
-    queryset = Lugar.objects.all().order_by('nombre')
-    serializer_class = LugarSerializer
+    def has_permission(
+        self,
+        request,
+        view
+    ):
+
+        return bool(
+            request.user
+            and
+            request.user.is_authenticated
+            and
+            request.user.is_superuser
+        )
 
 
-class EventoViewSet(viewsets.ModelViewSet):
+class LugarViewSet(
+    viewsets.ModelViewSet
+):
+
+    serializer_class = (
+        LugarSerializer
+    )
+
+
+    def get_queryset(self):
+
+        queryset = (
+            Lugar.objects
+            .all()
+            .order_by('nombre')
+        )
+
+
+        if (
+            self.request.user
+            .is_authenticated
+            and
+            self.request.user
+            .is_superuser
+        ):
+
+            return queryset
+
+
+        return queryset.filter(
+            activo=True
+        )
+
+
+    def get_permissions(self):
+
+        if self.action in [
+            'list',
+            'retrieve'
+        ]:
+
+            return [
+                AllowAny()
+            ]
+
+
+        return [
+            SoloSuperusuario()
+        ]
+
+
+class EventoViewSet(
+    viewsets.ModelViewSet
+):
 
     queryset = (
         Evento.objects
@@ -34,7 +99,9 @@ class EventoViewSet(viewsets.ModelViewSet):
         )
     )
 
-    serializer_class = EventoSerializer
+    serializer_class = (
+        EventoSerializer
+    )
 
 
     def get_permissions(self):
@@ -48,7 +115,10 @@ class EventoViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated()]
 
 
-    def validar_organizacion_verificada(self, user):
+    def validar_organizacion_verificada(
+        self,
+        user
+    ):
 
         perfil = getattr(
             user,
@@ -58,13 +128,18 @@ class EventoViewSet(viewsets.ModelViewSet):
 
         if (
             not perfil
-            or perfil.tipo_usuario != Perfil.NEGOCIO
+            or
+            perfil.tipo_usuario
+            != Perfil.NEGOCIO
         ):
             raise PermissionDenied(
                 'Solo una organización puede realizar esta acción.'
             )
 
-        if perfil.estado_negocio != 'VERIFICADO':
+        if (
+            perfil.estado_negocio
+            != 'VERIFICADO'
+        ):
             raise PermissionDenied(
                 'La organización debe estar verificada para publicar o modificar eventos.'
             )
@@ -72,18 +147,25 @@ class EventoViewSet(viewsets.ModelViewSet):
         return perfil
 
 
-    def perform_create(self, serializer):
+    def perform_create(
+        self,
+        serializer
+    ):
 
         self.validar_organizacion_verificada(
             self.request.user
         )
 
         serializer.save(
-            organizacion=self.request.user
+            organizacion=
+                self.request.user
         )
 
 
-    def perform_update(self, serializer):
+    def perform_update(
+        self,
+        serializer
+    ):
 
         self.validar_organizacion_verificada(
             self.request.user
@@ -91,7 +173,10 @@ class EventoViewSet(viewsets.ModelViewSet):
 
         evento = self.get_object()
 
-        if evento.organizacion_id != self.request.user.id:
+        if (
+            evento.organizacion_id
+            != self.request.user.id
+        ):
             raise PermissionDenied(
                 'No puedes modificar eventos de otra organización.'
             )
@@ -99,13 +184,19 @@ class EventoViewSet(viewsets.ModelViewSet):
         serializer.save()
 
 
-    def perform_destroy(self, instance):
+    def perform_destroy(
+        self,
+        instance
+    ):
 
         self.validar_organizacion_verificada(
             self.request.user
         )
 
-        if instance.organizacion_id != self.request.user.id:
+        if (
+            instance.organizacion_id
+            != self.request.user.id
+        ):
             raise PermissionDenied(
                 'No puedes eliminar eventos de otra organización.'
             )
