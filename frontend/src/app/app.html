@@ -365,6 +365,80 @@
       </div>
 
 
+      @if (organizaciones().length > 0) {
+
+        <section class="organizations-section">
+
+          <div class="section-header">
+
+            <div>
+
+              <h2>
+                Organizaciones en Planify
+              </h2>
+
+              <p>
+                Negocios y organizaciones verificadas recientemente.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div class="organizations-grid">
+
+            @for (
+              organizacion of organizaciones().slice(0, 3);
+              track organizacion.id
+            ) {
+
+              <article class="organization-card">
+
+                <div class="organization-icon">
+                  🏪
+                </div>
+
+
+                <div class="organization-card-content">
+
+                  <span class="category">
+                    {{ organizacion.categoria }}
+                  </span>
+
+                  <h3>
+                    {{ organizacion.nombre }}
+                  </h3>
+
+                  <p class="organization-location">
+                    📍 {{ organizacion.direccion }},
+                    {{ organizacion.comuna }}
+                  </p>
+
+                  <p>
+                    {{ organizacion.descripcion }}
+                  </p>
+
+                  <button
+                    type="button"
+                    (click)="verOrganizacion(organizacion)"
+                  >
+                    Ver ubicación
+                  </button>
+
+                </div>
+
+              </article>
+
+            }
+
+          </div>
+
+        </section>
+
+      }
+
+
       <div
         id="resultados-lugares"
         class="section-header"
