@@ -44,6 +44,19 @@ interface Evento {
 }
 
 
+interface OrganizacionPublica {
+  id: number;
+  nombre: string;
+  responsable: string;
+  comuna: string;
+  direccion: string;
+  categoria: string;
+  descripcion: string;
+  lugar_id: number;
+  fecha_creacion: string;
+}
+
+
 interface UsuarioSesion {
   id: number;
   nombre: string;
@@ -120,6 +133,8 @@ export class App implements OnInit {
 
   lugares = signal<Lugar[]>([]);
   eventos = signal<Evento[]>([]);
+  organizaciones =
+    signal<OrganizacionPublica[]>([]);
 
   cargando = signal(true);
   error = signal('');
@@ -638,6 +653,8 @@ export class App implements OnInit {
 
     this.obtenerEventos();
 
+    this.obtenerOrganizaciones();
+
 
     if (this.esRutaFundador()) {
 
@@ -691,6 +708,79 @@ export class App implements OnInit {
         }
 
       });
+  }
+
+
+  // =====================================================
+  // ORGANIZACIONES PÚBLICAS
+  // =====================================================
+
+  obtenerOrganizaciones(): void {
+
+    this.http
+      .get<OrganizacionPublica[]>(
+        `${this.API_URL}/auth/organizaciones/`
+      )
+      .subscribe({
+
+        next: (datos) => {
+
+          this.organizaciones.set(
+            datos
+          );
+        },
+
+        error: (err) => {
+
+          console.error(
+            'Error al obtener organizaciones:',
+            err
+          );
+        }
+
+      });
+  }
+
+
+  verOrganizacion(
+    organizacion: OrganizacionPublica
+  ): void {
+
+    const lugar =
+      this.lugares().find(
+        item =>
+          item.id
+          === organizacion.lugar_id
+      );
+
+
+    if (lugar) {
+
+      this.verLugar(lugar);
+
+      return;
+    }
+
+
+    const consulta =
+      encodeURIComponent(
+        [
+          organizacion.nombre,
+          organizacion.direccion,
+          organizacion.comuna,
+          'Santiago',
+          'Chile'
+        ]
+          .filter(Boolean)
+          .join(', ')
+      );
+
+
+    window.open(
+      `https://www.google.com/maps/search/?api=1&query=${consulta}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
   }
 
 
