@@ -4,7 +4,8 @@ from .views import (
     RegistroView,
     LoginView,
     LogoutView,
-    UsuarioActualView
+    UsuarioActualView,
+    OrganizacionUbicacionView
 )
 
 
@@ -32,5 +33,11 @@ urlpatterns = [
         'logout/',
         LogoutView.as_view(),
         name='logout'
+    ),
+
+    path(
+        'organizacion/ubicacion/',
+        OrganizacionUbicacionView.as_view(),
+        name='organizacion-ubicacion'
     ),
 ]
